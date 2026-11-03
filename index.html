@@ -46,16 +46,59 @@ try{
   var t = localStorage.getItem('md_theme');
   if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
 }catch(e){}
+/* La intro sale una vez por sesión (añade ?intro a la dirección para verla de nuevo) */
+try{
+  if (/[?&]intro/.test(location.search)) sessionStorage.removeItem('md_intro');
+  else if (sessionStorage.getItem('md_intro')) document.documentElement.classList.add('intro-skip');
+}catch(e){}
 </script>
 </head>
 <body>
 
 <div class="grain" aria-hidden="true"></div>
 
-<!-- Velo de primera entrada -->
+<!-- Intro de entrada: el monograma MD se forma por fusión líquida (se salta con clic o tecla) -->
 <div class="entry-veil" id="entryVeil" aria-hidden="true">
-  <div class="monogram">M<em>D</em></div>
-  <div class="thread"></div>
+  <div class="intro-spot" id="introSpot"></div>
+
+  <div class="intro-logo" id="introLogo">
+    <svg viewBox="60 110 700 510" class="intro-svg" focusable="false">
+      <defs>
+        <filter id="introGoo" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="18" result="blur"/>
+          <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -11" result="goo"/>
+          <feComposite in="SourceGraphic" in2="goo" operator="atop"/>
+        </filter>
+        <mask id="introMask">
+          <rect width="900" height="700" fill="black"/>
+          <g filter="url(#introGoo)" fill="white">
+            <circle id="introBlobLeft"   cx="215" cy="360" r="0"/>
+            <circle id="introBlobCenter" cx="445" cy="365" r="0"/>
+            <circle id="introBlobRight"  cx="615" cy="360" r="0"/>
+            <circle id="introBlobTop"    cx="320" cy="320" r="0"/>
+            <circle id="introBlobBottom" cx="515" cy="410" r="0"/>
+          </g>
+        </mask>
+        <clipPath id="introClip"><path transform="translate(94.5 145) scale(0.7686)" d="M4.0,551.2L4.0,540.3L10.8,539.1C35.8,534.6 45.6,526.4 52.9,504.1C57.0,491.6 57.1,482.8 56.7,270.5C56.4,43.8 56.9,59.9 49.8,45.1C43.7,32.3 29.4,23.0 15.7,23.0C12.5,23.0 12.0,21.5 12.0,11.9L12.0,4.0L83.8,4.0L155.5,4.0L219.4,131.8L283.3,259.5L300.9,224.0C339.5,146.3 394.7,34.6 401.8,19.7L409.4,3.9L491.0,4.3C578.0,4.7 577.9,4.7 602.0,10.0C689.9,29.3 759.8,93.9 790.7,184.5C810.0,241.2 812.4,313.1 797.1,373.6C773.0,468.7 711.4,533.1 622.7,556.0C599.0,562.0 600.4,562.0 459.9,562.0L332.0,562.0L332.0,551.1L332.0,540.1L336.8,539.5C372.4,534.7 391.9,516.8 398.6,482.5C400.7,472.0 401.7,295.8 400.2,183.8L399.5,124.0L388.1,145.8C374.1,172.4 288.3,343.4 266.6,387.8L250.9,420.0L246.2,420.0L241.5,420.0L173.0,283.5C135.3,208.4 104.3,147.0 104.0,147.0C103.7,147.0 103.6,222.9 103.6,315.8C103.7,504.6 103.3,493.6 110.9,509.5C118.5,525.6 131.0,534.9 150.2,538.6L159.0,540.3L159.0,551.2L159.0,562.0L81.5,562.0L4.0,562.0L4.0,551.2zM621.0,502.8C678.7,485.1 712.1,403.2 709.7,285.0C706.7,136.2 650.3,54.9 541.8,43.1C536.4,42.5 520.5,42.0 506.4,42.0L480.7,42.0L486.1,47.8C503.2,65.7 521.2,100.7 529.3,131.6C540.3,173.3 535.3,215.6 516.0,244.0C505.9,258.9 485.3,276.6 468.2,285.0L459.7,289.3L468.0,292.0C490.4,299.6 510.9,314.5 522.2,331.6C533.6,348.8 537.4,364.7 540.0,406.0C541.3,425.7 543.2,441.1 545.5,450.1C556.5,492.3 586.6,513.3 621.0,502.8z"/></clipPath>
+        <linearGradient id="introSheenGrad" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+          <stop offset=".5" stop-color="#fff" stop-opacity=".45"/>
+          <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <g mask="url(#introMask)">
+        <path fill="currentColor" fill-rule="evenodd" transform="translate(94.5 145) scale(0.7686)" d="M4.0,551.2L4.0,540.3L10.8,539.1C35.8,534.6 45.6,526.4 52.9,504.1C57.0,491.6 57.1,482.8 56.7,270.5C56.4,43.8 56.9,59.9 49.8,45.1C43.7,32.3 29.4,23.0 15.7,23.0C12.5,23.0 12.0,21.5 12.0,11.9L12.0,4.0L83.8,4.0L155.5,4.0L219.4,131.8L283.3,259.5L300.9,224.0C339.5,146.3 394.7,34.6 401.8,19.7L409.4,3.9L491.0,4.3C578.0,4.7 577.9,4.7 602.0,10.0C689.9,29.3 759.8,93.9 790.7,184.5C810.0,241.2 812.4,313.1 797.1,373.6C773.0,468.7 711.4,533.1 622.7,556.0C599.0,562.0 600.4,562.0 459.9,562.0L332.0,562.0L332.0,551.1L332.0,540.1L336.8,539.5C372.4,534.7 391.9,516.8 398.6,482.5C400.7,472.0 401.7,295.8 400.2,183.8L399.5,124.0L388.1,145.8C374.1,172.4 288.3,343.4 266.6,387.8L250.9,420.0L246.2,420.0L241.5,420.0L173.0,283.5C135.3,208.4 104.3,147.0 104.0,147.0C103.7,147.0 103.6,222.9 103.6,315.8C103.7,504.6 103.3,493.6 110.9,509.5C118.5,525.6 131.0,534.9 150.2,538.6L159.0,540.3L159.0,551.2L159.0,562.0L81.5,562.0L4.0,562.0L4.0,551.2zM621.0,502.8C678.7,485.1 712.1,403.2 709.7,285.0C706.7,136.2 650.3,54.9 541.8,43.1C536.4,42.5 520.5,42.0 506.4,42.0L480.7,42.0L486.1,47.8C503.2,65.7 521.2,100.7 529.3,131.6C540.3,173.3 535.3,215.6 516.0,244.0C505.9,258.9 485.3,276.6 468.2,285.0L459.7,289.3L468.0,292.0C490.4,299.6 510.9,314.5 522.2,331.6C533.6,348.8 537.4,364.7 540.0,406.0C541.3,425.7 543.2,441.1 545.5,450.1C556.5,492.3 586.6,513.3 621.0,502.8z"/>
+      </g>
+      <g clip-path="url(#introClip)">
+        <rect id="introSheen" x="-60" y="100" width="150" height="540" fill="url(#introSheenGrad)" opacity="0" transform="skewX(-22)"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="intro-caption" id="introCaption">
+    <span class="intro-rule"></span>
+    <span class="intro-name">denz</span>
+  </div>
 </div>
 
 <!-- Filamento que recorre el borde al cambiar de sala -->
@@ -66,7 +109,9 @@ try{
 
 <!-- ============ CABECERA ============ -->
 <header class="site-head" id="siteHead">
-  <a class="brand" href="#home" data-route="home" aria-label="Mike Denz — inicio">M<em>Denz</em></a>
+  <a class="brand" href="#home" data-route="home" aria-label="Mike Denz — inicio">
+    <svg class="brand-logo" viewBox="0 0 811 566" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M4.0,551.2L4.0,540.3L10.8,539.1C35.8,534.6 45.6,526.4 52.9,504.1C57.0,491.6 57.1,482.8 56.7,270.5C56.4,43.8 56.9,59.9 49.8,45.1C43.7,32.3 29.4,23.0 15.7,23.0C12.5,23.0 12.0,21.5 12.0,11.9L12.0,4.0L83.8,4.0L155.5,4.0L219.4,131.8L283.3,259.5L300.9,224.0C339.5,146.3 394.7,34.6 401.8,19.7L409.4,3.9L491.0,4.3C578.0,4.7 577.9,4.7 602.0,10.0C689.9,29.3 759.8,93.9 790.7,184.5C810.0,241.2 812.4,313.1 797.1,373.6C773.0,468.7 711.4,533.1 622.7,556.0C599.0,562.0 600.4,562.0 459.9,562.0L332.0,562.0L332.0,551.1L332.0,540.1L336.8,539.5C372.4,534.7 391.9,516.8 398.6,482.5C400.7,472.0 401.7,295.8 400.2,183.8L399.5,124.0L388.1,145.8C374.1,172.4 288.3,343.4 266.6,387.8L250.9,420.0L246.2,420.0L241.5,420.0L173.0,283.5C135.3,208.4 104.3,147.0 104.0,147.0C103.7,147.0 103.6,222.9 103.6,315.8C103.7,504.6 103.3,493.6 110.9,509.5C118.5,525.6 131.0,534.9 150.2,538.6L159.0,540.3L159.0,551.2L159.0,562.0L81.5,562.0L4.0,562.0L4.0,551.2zM621.0,502.8C678.7,485.1 712.1,403.2 709.7,285.0C706.7,136.2 650.3,54.9 541.8,43.1C536.4,42.5 520.5,42.0 506.4,42.0L480.7,42.0L486.1,47.8C503.2,65.7 521.2,100.7 529.3,131.6C540.3,173.3 535.3,215.6 516.0,244.0C505.9,258.9 485.3,276.6 468.2,285.0L459.7,289.3L468.0,292.0C490.4,299.6 510.9,314.5 522.2,331.6C533.6,348.8 537.4,364.7 540.0,406.0C541.3,425.7 543.2,441.1 545.5,450.1C556.5,492.3 586.6,513.3 621.0,502.8z"/></svg>
+  </a>
 
   <nav class="nav-desk" aria-label="Salas">
     <a class="room-link" href="#home"       data-route="home"><span class="rn">I</span><span data-i18n="nav.home">Inicio</span></a>
@@ -297,9 +342,10 @@ try{
         <div class="cv-block" data-reveal style="--i:6">
           <h2><span data-i18n="cv.b4">Danza y Movimiento</span><span class="rule" style="--i:6"></span></h2>
           <ul class="skill-list">
-            <li><span data-i18n="cv.s1">Danza Contemporánea</span><small data-i18n="cv.s1n">Nivel avanzado y docencia</small></li>
+            <li><span data-i18n="cv.s1">Danza Contemporánea</span><small data-i18n="cv.s1n">Nivel intermedio</small></li>
             <li><span data-i18n="cv.s2">Danza Urbana / Commercial</span><small data-i18n="cv.s2n">Nivel avanzado y docencia</small></li>
             <li><span data-i18n="cv.s3">Ballet Clásico</span><small data-i18n="cv.s3n">Nivel intermedio</small></li>
+            <li data-i18n="cv.s7">Facilidad para otros estilos de danza</li>
           </ul>
         </div>
 

@@ -84,9 +84,10 @@ const I18N = {
     'cv.f3': 'Técnica Chéjov', 'cv.f4': 'Formación base de teatro · Factoría Cultural',
     'cv.f5': 'Interpretación e improvisación', 'cv.f6': 'Interpretación ante la cámara',
     'cv.f7': 'Verso · Fundación Siglo de Oro',
-    'cv.s1': 'Danza Contemporánea', 'cv.s1n': 'Nivel avanzado y docencia',
+    'cv.s1': 'Danza Contemporánea', 'cv.s1n': 'Nivel intermedio',
     'cv.s2': 'Danza Urbana / Commercial', 'cv.s2n': 'Nivel avanzado y docencia',
     'cv.s3': 'Ballet Clásico', 'cv.s3n': 'Nivel intermedio',
+    'cv.s7': 'Facilidad para otros estilos de danza',
     'cv.s4': 'Escalada', 'cv.s5': 'Carnet de conducir', 'cv.s6': 'Acrobacia / Control corporal',
     'ct.eyebrow': 'Hablemos', 'ct.h1a': 'Con', 'ct.h1b': 'tacto',
     'ct.lead': 'Disponible para casting, cine y escena.',
@@ -128,9 +129,10 @@ const I18N = {
     'cv.f3': 'Chekhov technique', 'cv.f4': 'Core theatre training · Factoría Cultural',
     'cv.f5': 'Acting & improvisation', 'cv.f6': 'On-camera acting',
     'cv.f7': 'Verse · Fundación Siglo de Oro',
-    'cv.s1': 'Contemporary dance', 'cv.s1n': 'Advanced level and teaching',
+    'cv.s1': 'Contemporary dance', 'cv.s1n': 'Intermediate level',
     'cv.s2': 'Urban / Commercial dance', 'cv.s2n': 'Advanced level and teaching',
     'cv.s3': 'Classical ballet', 'cv.s3n': 'Intermediate level',
+    'cv.s7': 'Aptitude for other dance styles',
     'cv.s4': 'Climbing', 'cv.s5': 'Driving licence', 'cv.s6': 'Acrobatics / Body control',
     'ct.eyebrow': 'Let’s talk', 'ct.h1a': 'Con', 'ct.h1b': 'tact',
     'ct.lead': 'Available for casting, film and stage.',
@@ -355,19 +357,102 @@ const ARIA = {
   });
   window.addEventListener('hashchange', function () { navigate(routeFromHash()); });
 
-  /* ---------- Velo de entrada ---------- */
+  /* ---------- Intro de entrada: monograma MD por fusión líquida ---------- */
   const veil = $('#entryVeil');
   function openTemple() {
     show(routeFromHash(), true);
     onScroll();
   }
-  if (reduced) {
+
+  function runIntro(done) {
+    const logo = $('#introLogo');
+    const spot = $('#introSpot');
+    const caption = $('#introCaption');
+    const sheen = $('#introSheen');
+    const TOTAL = 1700;      /* duración de la formación del logo (ms) */
+    const HOLD = 250;        /* pausa con el logo ya nítido antes de abrir la web (ms) */
+    const SHEEN = 1100;      /* duración del barrido de luz (ms) */
+
+    const blobs = [
+      { el: $('#introBlobLeft'),   sx: 40,  sy: 360, tx: 215, ty: 360, maxR: 290, delay: 0.00 },
+      { el: $('#introBlobTop'),    sx: 310, sy: 80,  tx: 320, ty: 320, maxR: 250, delay: 0.08 },
+      { el: $('#introBlobCenter'), sx: 450, sy: 600, tx: 445, ty: 365, maxR: 300, delay: 0.14 },
+      { el: $('#introBlobBottom'), sx: 540, sy: 620, tx: 515, ty: 410, maxR: 260, delay: 0.19 },
+      { el: $('#introBlobRight'),  sx: 790, sy: 360, tx: 615, ty: 360, maxR: 310, delay: 0.05 }
+    ];
+    const outCubic = function (x) { return 1 - Math.pow(1 - x, 3); };
+    const inOutQuart = function (x) { return x < 0.5 ? 8 * x * x * x * x : 1 - Math.pow(-2 * x + 2, 4) / 2; };
+
+    let finished = false, raf = null, holdTimer = null, sheenStart = null;
+
+    function finish() {
+      if (finished) return;
+      finished = true;
+      if (raf) cancelAnimationFrame(raf);
+      clearTimeout(holdTimer);
+      veil.removeEventListener('click', finish);
+      window.removeEventListener('keydown', finish);
+      done();
+    }
+    /* Se marca como vista al empezar: si se actualiza la página, ya no vuelve a salir */
+    try { sessionStorage.setItem('md_intro', '1'); } catch (e) {}
+
+    /* Clic, toque o cualquier tecla: salta la intro */
+    veil.addEventListener('click', finish);
+    window.addEventListener('keydown', finish);
+
+    requestAnimationFrame(function () { spot.classList.add('is-on'); });
+
+    const start = performance.now();
+    function step(now) {
+      if (finished) return;
+      const t = Math.min((now - start) / TOTAL, 1);
+      const eased = outCubic(t);
+
+      /* Las gotas de tinta confluyen al centro y revelan el monograma de una sola pieza */
+      blobs.forEach(function (b) {
+        const lt = Math.max(0, Math.min(1, (t - b.delay) / (0.68 - b.delay)));
+        const e = inOutQuart(lt);
+        b.el.setAttribute('cx', (b.sx + (b.tx - b.sx) * e).toFixed(1));
+        b.el.setAttribute('cy', (b.sy + (b.ty - b.sy) * e).toFixed(1));
+        b.el.setAttribute('r', (b.maxR * outCubic(lt)).toFixed(1));
+      });
+
+      /* Suavizado óptico inicial que se vuelve nítido a mitad de la animación */
+      const soft = Math.max(0, (1 - outCubic(Math.min(1, t / 0.62))) * 8);
+      logo.style.transform = 'scale(' + (0.92 + 0.08 * eased).toFixed(4) + ')';
+      logo.style.filter = soft > 0.15 ? 'blur(' + soft.toFixed(2) + 'px)' : 'none';
+      logo.style.opacity = Math.min(1, t * 3.2).toFixed(3);
+
+      /* Cuando el logo se asienta: barrido de luz sobre las letras y línea editorial */
+      if (t > 0.56 && sheenStart === null) {
+        sheenStart = now;
+        caption.classList.add('is-on');
+      }
+      if (sheenStart !== null) {
+        const p = Math.min(1, (now - sheenStart) / SHEEN);
+        const x = -60 + 1090 * (1 - Math.pow(1 - p, 4));
+        const o = p < 0.35 ? (p / 0.35) * 0.55 : 0.55 * (1 - (p - 0.35) / 0.65);
+        sheen.setAttribute('x', x.toFixed(1));
+        sheen.setAttribute('opacity', Math.max(0, o).toFixed(3));
+      }
+
+      /* Logo ya nítido: una breve pausa y se abre la web (el barrido de luz acaba durante la apertura) */
+      if (t >= 1) {
+        logo.style.filter = 'none';
+        logo.style.transform = 'scale(1)';
+        if (holdTimer === null) holdTimer = setTimeout(finish, HOLD);
+      }
+      raf = requestAnimationFrame(step);
+    }
+    raf = requestAnimationFrame(step);
+  }
+
+  if (reduced || document.documentElement.classList.contains('intro-skip')) {
     veil.classList.add('is-lifted');
     openTemple();
   } else {
-    const minWait = new Promise(function (r) { setTimeout(r, 950); });
-    const fonts = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
-    Promise.all([minWait, fonts]).then(function () {
+    runIntro(function () {
       veil.classList.add('is-lifted');
       setTimeout(openTemple, 150);
     });
