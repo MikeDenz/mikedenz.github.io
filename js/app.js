@@ -325,6 +325,10 @@ const ARIA = {
     animating = true;
 
     const from = salas[current];
+    $$('iframe[src*="vimeo.com"]', from).forEach(function (f) {
+      if (f.contentWindow) f.contentWindow.postMessage('{"method":"pause"}', '*');
+    });
+    $$('video', from).forEach(function (v) { v.pause(); });
     from.classList.add('is-out');
 
     window.setTimeout(function () {
